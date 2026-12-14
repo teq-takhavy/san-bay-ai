@@ -2,6 +2,8 @@
 
 Game ôn tập 94 câu trắc nghiệm về năng lực sử dụng AI, lấy từ **Sổ ôn AI**. Trả lời đúng để hạ quái; câu sai quay lại cho tới khi nhớ.
 
+**Chơi ngay:** https://teq-takhavy.github.io/san-bay-ai/
+
 ## Chế độ chơi
 
 - **Bài học trước trận**: bấm vào một con quái là thấy lộ trình bài học của chủ đề đó. Mỗi thẻ khái niệm gồm: nói ngắn, giải thích, sơ đồ các bước, ví dụ đời thường, mẹo nhớ, cách nhận ra trong đề, bẫy hay gặp, và một câu tự kiểm tra Đúng/Sai phải trả lời mới sang được thẻ tiếp. Học xong có trang "Nhớ lại nhanh" để tự nhắc lại ý chính trước khi lật xem.
