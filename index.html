@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Săn bẫy AI</title>
-<meta name="claude:search" content="Game ôn tập 94 câu trắc nghiệm về năng lực sử dụng AI, lấy từ Sổ ôn AI. Người chơi điều khiển một robot hạ 8 con quái theo 8 chủ đề bằng cách trả lời đúng; câu sai quay lại trong ván cho tới khi trả lời đúng. Có thêm boss câu yếu, vòng chớp nhoáng 60 giây đúng hay bẫy, và vòng đoán nguyên tắc. Giao diện kiểu sticker, nền vàng, quái vẽ bằng SVG, giống game quiz đánh quái.">
+<meta name="claude:search" content="Game ôn tập 94 câu trắc nghiệm về năng lực sử dụng AI, lấy từ Sổ ôn AI. Trước mỗi trận có bài học theo thẻ khái niệm, gồm giải thích, ví dụ đời thường, mẹo nhớ, bẫy hay gặp và câu tự kiểm tra Đúng/Sai; sau đó người chơi điều khiển một robot hạ 8 con quái theo 8 chủ đề bằng cách trả lời đúng, câu sai quay lại trong ván. Có thêm boss câu yếu, vòng chớp nhoáng 60 giây đúng hay bẫy, và vòng đoán nguyên tắc. Giao diện kiểu sticker, nền vàng, quái vẽ bằng SVG, giống game quiz đánh quái.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
@@ -146,7 +146,61 @@ code{font-size:.88em;background:var(--sunk);padding:0 .3em;border-radius:4px;ove
 @keyframes die{to{transform:rotate(25deg) scale(.2) translateY(40px);opacity:0}}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* lesson */
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.intro{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:20px;align-items:center;border:3px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--sh)}
+.intro .art{display:grid;place-items:center}
+.intro .art svg{width:min(220px,100%);height:auto}
+.intro h1{font-size:clamp(2rem,5vw,2.8rem);font-weight:800;color:#1D1A16}
+.bubble{background:#fff;color:#1D1A16;border:3px solid var(--line);border-radius:18px;padding:12px 16px;font-weight:500}
+.bubble b{display:block;margin-bottom:4px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.path{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.path li{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700}
+.path li>b{font-family:"Baloo 2",sans-serif;width:2.2rem;height:2.2rem;display:grid;place-items:center;border-radius:50%;background:var(--sun);color:#1D1A16;border:2px solid var(--line)}
+.path li.ok>b{background:var(--ok);color:#fff}
+.path .small{font-weight:500}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.dots i.on{background:var(--acc)}.dots i.done{background:var(--ok)}
+.lcard{background:var(--card);border:3px solid var(--line);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.lhead{padding:18px 20px;border-bottom:3px solid var(--line);color:#1D1A16;display:flex;flex-direction:column;gap:6px}
+.lhead h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800}
+.lhead .s{font-size:1.1rem;font-weight:600;max-width:65ch}
+.lbody{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.col{display:flex;flex-direction:column;gap:14px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow span{background:var(--sunk);border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-size:.9rem;font-weight:600}
+.flow i{font-style:normal;font-weight:800;color:var(--acc)}
+.box{border-radius:12px;padding:10px 14px;border:2px solid var(--line)}
+.box .lb{display:block;font-weight:800;font-size:.85rem;margin-bottom:2px}
+.box.ex{background:var(--sunk)}
+.box.mm{background:var(--sun);color:#1D1A16;font-weight:700;transform:rotate(-1deg)}
+.box.sg{background:var(--okS)}.box.sg .lb{color:var(--ok)}
+.box.tr{background:var(--badS)}.box.tr .lb{color:var(--bad)}
+.used{font-size:.85rem;color:var(--mut)}
+.chk{border-top:3px dashed var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.chk .stm{font-weight:700;font-size:1.05rem}
+.tf{display:flex;gap:10px;flex-wrap:wrap}
+.tf .btn{min-width:110px}
+.tf .btn.r{background:var(--okS);border-color:var(--ok)}.tf .btn.w{background:var(--badS);border-color:var(--bad)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:99px;padding:1px 9px;border:2px solid var(--line);background:var(--sun);color:#1D1A16;width:max-content}
+.badge.ok{background:var(--ok);color:#fff}
+.lib{display:flex;flex-direction:column;gap:16px}
+.lib h3{font-size:1.15rem;font-weight:800;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-weight:600;font-size:.88rem;min-height:40px}
+.chips button.seen{background:var(--okS)}
+.relc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.relc button{border:2px solid var(--line);background:var(--sunk);border-radius:99px;padding:4px 12px;font-weight:700;font-size:.85rem;min-height:36px}
+dialog{border:3px solid var(--line);border-radius:20px;padding:0;max-width:min(880px,94vw);width:100%;max-height:90vh;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+dialog::backdrop{background:#0009}
+dialog .lcard{border:0;box-shadow:none;border-radius:0}
+.dlg-x{position:sticky;top:0;height:0;display:flex;justify-content:flex-end;z-index:2}
+.dlg-x .btn{margin:10px;padding:4px 14px;min-height:40px}
 @media (max-width:640px){
+ .intro,.lbody{grid-template-columns:minmax(0,1fr)}
+ .intro .art svg{width:140px}
  .hero{grid-template-columns:minmax(0,1fr)}
  .lvl{margin-left:0}
  .arena{padding:10px 8px 0}
@@ -159,8 +213,9 @@ code{font-size:.88em;background:var(--sunk);padding:0 .3em;border-radius:4px;ove
 <body>
 <div class="wrap">
  <header class="hud" id="hud"><span class="logo disp">Săn bẫy AI</span></header>
- <main id="app"><p class="mut">Đang nạp 94 câu hỏi…</p></main>
+ <main id="app"><p class="mut">Đang nạp 94 câu hỏi và 57 thẻ khái niệm…</p></main>
 </div>
+<dialog id="dlg" aria-label="Thẻ khái niệm"><div class="dlg-x"><button class="btn" id="dlgx">Đóng</button></div><div id="dlgc"></div></dialog>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -201,8 +256,9 @@ const icon={
 };
 
 /* state */
-let D=[],st={b:{},x:0,best:{sp:0,pr:0},seen:{}};
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')st={b:v.b||{},x:+v.x||0,best:Object.assign({sp:0,pr:0},v.best),seen:v.seen||{}}}catch(e){}
+const fresh=()=>({b:{},x:0,best:{sp:0,pr:0},seen:{},lz:{},cv:{}});
+let D=[],st=fresh();
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')st={b:v.b||{},x:+v.x||0,best:Object.assign({sp:0,pr:0},v.best),seen:v.seen||{},lz:v.lz||{},cv:v.cv||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -214,6 +270,95 @@ const mark=(n,g)=>{st.b[n]=g?Math.min((st.b[n]??0)+1,5):0;st.seen[n]=Date.now();
 const lvl=x=>Math.floor(Math.sqrt(x/60))+1;
 const TITLES=['Tập sự prompt','Thợ săn bug','Người gác context','Kỹ sư agent','Kiến trúc sư hệ thống','Bậc thầy AI'];
 let timer=null,G=null,keyH=null;
+let L={},CON={},QC={};
+const dlg=$('#dlg');
+
+/* lessons */
+const lessonBg=k=>k==='pr'?'#FFD23F':MON[k].bg;
+const lessonName=k=>k==='pr'?'6 nguyên tắc':TOP[k];
+const cardQs=(c,k)=>k==='pr'?D.filter(q=>q.pr.includes(c.id)).map(q=>q.n):c.qs;
+function cardHTML(c,k,check){
+ const qs=cardQs(c,k);
+ return `<article class="lcard"><div class="lhead" style="background:${lessonBg(k)}"><span class="badge">${esc(lessonName(k))}</span><h2>${esc(c.t)}</h2><p class="s">${fmt(c.s)}</p></div>
+ <div class="lbody"><div class="col"><p>${fmt(c.d)}</p>
+  ${c.flow?`<div class="flow">${c.flow.map(x=>`<span>${fmt(x)}</span>`).join('<i aria-hidden="true">→</i>')}</div>`:''}
+  <div class="box ex"><span class="lb">Ví dụ đời thường</span>${fmt(c.ex)}</div></div>
+ <div class="col">${c.m?`<div class="box mm"><span class="lb">Mẹo nhớ</span>${fmt(c.m)}</div>`:''}
+  <div class="box sg"><span class="lb">Trong đề, nhận ra khi</span>${fmt(c.sign)}</div>
+  <div class="box tr"><span class="lb">Bẫy hay gặp</span>${fmt(c.trap)}</div>
+  ${qs.length?`<p class="used">Dùng trong câu ${qs.join(', ')}</p>`:''}</div></div>
+ ${check?`<div class="chk"><p class="small mut">Tự kiểm tra: câu dưới đây đúng hay sai?</p><p class="stm">${fmt(c.chk.s)}</p>
+  <div class="tf"><button class="btn" data-v="1">Đúng</button><button class="btn" data-v="0">Sai</button></div><div id="chkfb" aria-live="polite"></div></div>`:''}</article>`;
+}
+function openCon(id){
+ const x=CON[id];if(!x)return;
+ $('#dlgc').innerHTML=cardHTML(x.c,x.k,false);
+ st.cv[id]=1;save();
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+ dlg.scrollTop=0;
+}
+$('#dlgx').onclick=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const relc=n=>QC[n]?`<div class="relc"><span class="small mut">Ôn khái niệm:</span>${QC[n].map(id=>`<button data-c="${id}">${esc(CON[id].c.t)}</button>`).join('')}</div>`:'';
+const bindCon=root=>root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{openCon(b.dataset.c);b.classList.add('seen')});
+
+function zoneIntro(k){
+ stop();hud();
+ const isPr=k==='pr',les=L[k],cards=les.cards,done=st.lz[k],min=Math.max(2,Math.round(cards.length*.8));
+ app.innerHTML=`<div class="bar-top"><button class="btn ghost" id="back">← Bản đồ</button>${done?'<span class="badge ok">Đã học</span>':'<span class="badge">Chưa học</span>'}</div>
+ <section class="intro" style="background:${lessonBg(k)}"><div class="art">${isPr?icon.pr:mon(k,'bob')}</div>
+ <div><h1>${isPr?'6 nguyên tắc ra đề':esc(MON[k].n)}</h1>
+  <p class="bubble" style="margin-top:10px">${isPr?'':`<b>“Muốn hạ ta à? Nắm ${cards.length} khái niệm này trước đã.”</b>`}${esc(les.intro)}</p>
+  <div class="cta">${done
+   ?`<button class="btn pri" id="go">${isPr?'Chơi Đoán nguyên tắc':'Vào trận'}</button><button class="btn" id="learn">Học lại</button>`
+   :`<button class="btn pri" id="learn">Học trước · ${cards.length} thẻ, khoảng ${min} phút</button><button class="btn" id="go">${isPr?'Chơi luôn':'Vào trận luôn'}</button>`}</div></div></section>
+ <section class="sec"><h2>Lộ trình bài học</h2><ol class="path">${cards.map((c,i)=>`<li class="${st.cv[c.id]?'ok':''}"><b>${i+1}</b><span>${esc(c.t)}<br><span class="small mut">${fmt(c.s)}</span></span></li>`).join('')}</ol></section>`;
+ $('#back').onclick=home;
+ $('#learn').onclick=()=>learn(k,0);
+ $('#go').onclick=()=>isPr?startPr():startBattle(k);
+ (done?$('#go'):$('#learn')).focus();
+ window.scrollTo(0,0);
+}
+function learn(k,i){
+ stop();
+ const cards=L[k].cards,c=cards[i],last=i===cards.length-1;let done=false;
+ app.innerHTML=`<div class="bar-top"><button class="btn ghost" id="back">← ${esc(k==='pr'?'Nguyên tắc':MON[k].n)}</button>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="chip">Thẻ ${i+1}/${cards.length}</span><span class="dots" aria-hidden="true">${cards.map((x,j)=>`<i class="${j===i?'on':j<i?'done':''}"></i>`).join('')}</span></div></div>
+ ${cardHTML(c,k,true)}
+ <div class="row" style="justify-content:space-between"><button class="btn ghost" id="prev"${i?'':' hidden'}>← Thẻ trước</button><button class="btn pri" id="nxt" disabled>${last?'Tổng kết bài':'Thẻ tiếp →'}</button></div>
+ <p class="keys" style="margin-top:10px">Trả lời câu tự kiểm tra để mở thẻ tiếp. Phím tắt: 1 là Đúng, 2 là Sai, Enter để sang thẻ, ← để quay lại.</p>`;
+ const go=()=>last?lessonEnd(k):learn(k,i+1);
+ const ans=v=>{
+  if(done)return;done=true;
+  const g=v===c.chk.a;
+  app.querySelectorAll('.tf .btn').forEach(b=>{const bv=b.dataset.v==='1';b.disabled=true;if(bv===c.chk.a)b.classList.add('r');else if(bv===v)b.classList.add('w')});
+  $('#chkfb').innerHTML=`<p><b style="color:${g?'var(--ok)':'var(--bad)'}">${g?'Chính xác!':'Chưa đúng.'}</b> ${fmt(c.chk.w)}</p>`;
+  st.cv[c.id]=1;save();
+  const n=$('#nxt');n.disabled=false;n.focus({preventScroll:true});
+ };
+ app.querySelectorAll('.tf .btn').forEach(b=>b.onclick=()=>ans(b.dataset.v==='1'));
+ $('#nxt').onclick=go;
+ $('#prev').onclick=()=>learn(k,i-1);
+ $('#back').onclick=()=>zoneIntro(k);
+ keyH=e=>{
+  if(e.key==='1')ans(true);else if(e.key==='2')ans(false);
+  else if(e.key==='Enter'&&done&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();go()}
+  else if(e.key==='ArrowLeft'&&i>0)learn(k,i-1);
+ };
+ window.scrollTo(0,0);
+}
+function lessonEnd(k){
+ stop();
+ const first=!st.lz[k];if(first){st.lz[k]=1;st.x+=20;save()}
+ hud();
+ app.innerHTML=`<section class="res" style="padding-top:12px">${k==='pr'?icon.pr:robot('bob')}<div><h1>Học xong ${esc(lessonName(k))}!</h1>
+ <p class="mut" style="margin-top:6px">${first?'+20 XP. ':''}Trước khi vào trận, thử tự nhắc lại ý chính của từng thẻ, rồi mới bấm để lật xem mình nhớ đúng không.</p></div></section>
+ <div class="row"><button class="btn pri" id="go">${k==='pr'?'Chơi Đoán nguyên tắc':`Vào trận với ${esc(MON[k].n)}`}</button><button class="btn" id="again">Học lại từ đầu</button></div>
+ <section class="sec"><h2>Nhớ lại nhanh</h2><div class="rev">${L[k].cards.map((c,i)=>`<details><summary>${i+1}. ${esc(c.t)}</summary><div class="in"><p><b>${fmt(c.s)}</b></p>${c.m?`<p>Mẹo nhớ: ${fmt(c.m)}</p>`:''}<p class="mut">Bẫy: ${fmt(c.trap)}</p></div></details>`).join('')}</div></section>`;
+ $('#go').onclick=()=>k==='pr'?startPr():startBattle(k);
+ $('#again').onclick=()=>learn(k,0);
+ $('#go').focus();window.scrollTo(0,0);
+}
 
 function hud(){
  const L=lvl(st.x),lo=60*(L-1)**2,hi=60*L**2,kn=D.filter(q=>known(q.n)).length;
@@ -222,34 +367,41 @@ function hud(){
  $('#go-home').onclick=home;
 }
 function stop(){clearInterval(timer);timer=null;keyH=null}
-document.addEventListener('keydown',e=>{if(keyH&&!e.metaKey&&!e.ctrlKey&&!e.altKey)keyH(e)});
+document.addEventListener('keydown',e=>{if(keyH&&!dlg.open&&!e.metaKey&&!e.ctrlKey&&!e.altKey)keyH(e)});
 
 /* home */
 function home(){
  stop();G=null;hud();
  const kn=D.filter(q=>known(q.n)).length,bad=D.filter(q=>st.b[q.n]===0).length,todo=D.filter(q=>st.b[q.n]===undefined).length;
+ const nextK=Object.keys(TOP).find(k=>!st.lz[k]);
  app.innerHTML=`<section class="hero">
-  <div><h1>Hạ 8 con quái, thuộc 94 câu</h1>
-  <p>Mỗi con quái giữ một chủ đề trong Sổ ôn AI. Trả lời đúng để đánh nó; trả lời sai thì mất tim, đọc giải thích, và câu đó quay lại trong ván cho tới khi bạn trả lời đúng.</p></div>
+  <div><h1>Học trước, hạ quái sau</h1>
+  <p>Mỗi con quái giữ một chủ đề trong Sổ ôn AI. Trước trận có bài học ngắn: khái niệm, ví dụ đời thường, mẹo nhớ, bẫy hay gặp và câu tự kiểm tra. Vào trận, câu sai sẽ quay lại cho tới khi bạn trả lời đúng.</p>
+  <div class="cta">${nextK?`<button class="btn pri" id="start">${Object.keys(st.lz).length?'Bài tiếp theo':'Bắt đầu'}: ${esc(TOP[nextK])}</button>`:'<button class="btn pri" id="start">Ôn câu yếu với Boss</button>'}${st.lz.pr?'':'<button class="btn" id="start-pr">Học 6 nguyên tắc ra đề</button>'}</div></div>
   <div class="big"><b>${kn}</b><span class="mut"> / ${D.length} câu đã thuộc</span>
   <div class="bar" aria-hidden="true"><i style="width:${kn/D.length*100}%;background:var(--ok)"></i><i style="width:${bad/D.length*100}%;background:var(--bad)"></i></div>
   <p class="small mut" style="margin-top:8px">Thuộc là trả lời đúng 2 lần liền. ${bad} câu đang sai, ${todo} câu chưa gặp.</p></div>
  </section>
  <div class="zones">${Object.keys(TOP).map(k=>{const qs=D.filter(q=>q.tp===k),n=qs.filter(q=>known(q.n)).length,r=n/qs.length,s=n===qs.length?3:r>=.6?2:r>=.25?1:0,m=MON[k];
   return `<button class="zone" data-k="${k}"><span class="art" style="background:${m.bg}"><span class="st" aria-label="${s} sao">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>${mon(k,'bob')}</span>
-  <span class="tx"><h3>${m.n}</h3><span class="tp">${TOP[k]}</span><span class="small">Thuộc ${n}/${qs.length}</span><span class="mini"><i style="width:${r*100}%"></i></span></span></button>`}).join('')}</div>
+  <span class="tx"><span class="badge${st.lz[k]?' ok':''}">${st.lz[k]?'Đã học':'Chưa học'}</span><h3>${m.n}</h3><span class="tp">${TOP[k]}</span><span class="small">Thuộc ${n}/${qs.length}</span><span class="mini"><i style="width:${r*100}%"></i></span></span></button>`}).join('')}</div>
  <section class="sec"><h2>Luyện thêm</h2><div class="modes">
   <button class="mode" id="m-boss">${mon('boss')}<span><h3>Boss Vua Bịa</h3><p>10 câu bạn hay sai hoặc chưa thuộc nhất, lấy từ cả 8 chủ đề. 5 tim.</p></span></button>
   <button class="mode" id="m-sp">${icon.speed}<span><h3>Chớp nhoáng 60 giây</h3><p>Mỗi thẻ là một câu và một phương án: đáp án đúng hay bẫy? Sai bị trừ 3 giây.</p><p class="best">Kỷ lục: ${st.best.sp} điểm</p></span></button>
-  <button class="mode" id="m-pr">${icon.pr}<span><h3>Đoán nguyên tắc</h3><p>Đọc đề và đáp án, chọn nguyên tắc nào trong 6 nguyên tắc đã ra đáp án đó.</p><p class="best">Kỷ lục: ${st.best.pr}/8</p></span></button>
+  <button class="mode" id="m-pr">${icon.pr}<span><h3>Đoán nguyên tắc</h3><p>Học 6 nguyên tắc ra đề, rồi đoán xem mỗi đáp án dựa trên nguyên tắc nào.</p><p class="best">Kỷ lục: ${st.best.pr}/8</p></span></button>
  </div></section>
+ <section class="sec"><h2>Sổ khái niệm</h2><p class="mut" style="margin:-4px 0 14px">${Object.values(L).reduce((a,l)=>a+l.cards.length,0)} thẻ, xem lại bất cứ lúc nào. Thẻ xanh là thẻ bạn đã xem.</p>
+ <div class="lib">${Object.keys(L).map(k=>`<div><h3>${esc(lessonName(k))}</h3><div class="chips">${L[k].cards.map(c=>`<button data-c="${c.id}" class="${st.cv[c.id]?'seen':''}">${esc(c.t)}</button>`).join('')}</div></div>`).join('')}</div></section>
  <footer class="foot"><p class="mut">Đáp án lấy từ Sổ ôn AI, do Claude soạn, không phải đáp án chính thức. Tiến độ chỉ lưu trên trình duyệt này.</p><button class="btn ghost" id="rs">Xoá tiến độ</button></footer>`;
- app.querySelectorAll('.zone').forEach(b=>b.onclick=()=>startBattle(b.dataset.k));
+ app.querySelectorAll('.zone').forEach(b=>b.onclick=()=>zoneIntro(b.dataset.k));
+ $('#start').onclick=()=>nextK?zoneIntro(nextK):startBattle('boss');
+ if($('#start-pr'))$('#start-pr').onclick=()=>zoneIntro('pr');
  $('#m-boss').onclick=()=>startBattle('boss');
  $('#m-sp').onclick=startSpeed;
- $('#m-pr').onclick=startPr;
+ $('#m-pr').onclick=()=>zoneIntro('pr');
+ bindCon(app);
  const rs=$('#rs');let t;rs.onclick=()=>{if(!rs.dataset.arm){rs.dataset.arm=1;rs.textContent='Bấm lần nữa để xoá hết';t=setTimeout(()=>{delete rs.dataset.arm;rs.textContent='Xoá tiến độ'},4000);return}
-  clearTimeout(t);st={b:{},x:0,best:{sp:0,pr:0},seen:{}};save();home()};
+  clearTimeout(t);st=fresh();save();home()};
  window.scrollTo(0,0);
 }
 
@@ -307,8 +459,10 @@ function answer(i){
   ${q.t?`<p class="trap"><span class="lb">Bẫy: </span>${fmt(q.t)}</p>`:''}
   ${q.note?`<p class="note">${fmt(q.note)}</p>`:''}
   ${q.pr.length?`<div class="tags">${q.pr.map(k=>`<span>${esc(PR[k][0])}</span>`).join('')}</div>`:''}
+  ${relc(q.n)}
   ${!g&&!over?'<p class="small mut">Câu này sẽ quay lại sau vài câu nữa.</p>':''}
   <button class="btn pri" id="nx">${over?'Xem kết quả':'Câu tiếp'}</button></div>`;
+ bindCon($('#fb'));
  $('#nx').onclick=next;$('#nx').focus({preventScroll:true});
  $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -323,7 +477,7 @@ function review(list,head){
  if(!list.length)return '';
  return `<section class="sec"><h2>${head}</h2><div class="rev">${list.map(q=>`<details><summary>Câu ${q.n}: ${fmt(q.q.split('\n')[0])}</summary><div class="in">
   <p><b style="color:var(--ok)">Đáp án: </b>${R(q).map(i=>`${'ABCD'[i]}. ${fmt(q.o[i])}`).join(' / ')}</p>
-  <p>${fmt(q.w)}</p>${q.t?`<p><b style="color:var(--bad)">Bẫy: </b>${fmt(q.t)}</p>`:''}</div></details>`).join('')}</div></section>`;
+  <p>${fmt(q.w)}</p>${q.t?`<p><b style="color:var(--bad)">Bẫy: </b>${fmt(q.t)}</p>`:''}${relc(q.n)}</div></details>`).join('')}</div></section>`;
 }
 function result(win){
  stop();hud();
@@ -334,7 +488,7 @@ function result(win){
  <div class="nums"><div><b>+${G.xp}</b><span>XP ván này</span></div><div><b>${G.wrong.length}</b><span>Câu dính bẫy</span></div><div><b>${kn}/${pool.length}</b><span>${G.boss?'Đã thuộc toàn bộ':'Đã thuộc trong chủ đề'}</span></div></div></div></section>
  <div class="row"><button class="btn pri" id="again">Đánh lại</button><button class="btn" id="home2">Về bản đồ</button></div>
  ${review(G.wrong,'Các câu dính bẫy')}`;
- $('#again').onclick=()=>startBattle(k);$('#home2').onclick=home;$('#again').focus();
+ $('#again').onclick=()=>startBattle(k);$('#home2').onclick=home;$('#again').focus();bindCon(app);
  window.scrollTo(0,0);
 }
 
@@ -386,8 +540,8 @@ function speedEnd(){
  <p class="mut" style="margin-top:6px">Kỷ lục: ${st.best.sp} điểm. Nhận +${S.score*3} XP. Các câu nhận sai đã được đưa vào nhóm câu yếu để boss hỏi lại.</p></div></section>
  <div class="row"><button class="btn pri" id="again">Chơi lại</button><button class="btn" id="home2">Về bản đồ</button></div>
  ${S.wrong.length?`<section class="sec"><h2>Các thẻ nhận sai</h2><div class="rev">${S.wrong.map(c=>`<details><summary>Câu ${c.q.n}: “${fmt(c.q.o[c.o])}” là <b style="color:${c.right?'var(--ok)':'var(--bad)'}">${c.right?'đáp án đúng':'bẫy'}</b></summary><div class="in">
-  <p>${fmt(c.q.q)}</p><p><b style="color:var(--ok)">Đáp án: </b>${R(c.q).map(i=>fmt(c.q.o[i])).join(' / ')}</p><p>${fmt(c.q.w)}</p>${c.q.t?`<p><b style="color:var(--bad)">Bẫy: </b>${fmt(c.q.t)}</p>`:''}</div></details>`).join('')}</div></section>`:''}`;
- $('#again').onclick=startSpeed;$('#home2').onclick=home;$('#again').focus();
+  <p>${fmt(c.q.q)}</p><p><b style="color:var(--ok)">Đáp án: </b>${R(c.q).map(i=>fmt(c.q.o[i])).join(' / ')}</p><p>${fmt(c.q.w)}</p>${c.q.t?`<p><b style="color:var(--bad)">Bẫy: </b>${fmt(c.q.t)}</p>`:''}${relc(c.q.n)}</div></details>`).join('')}</div></section>`:''}`;
+ $('#again').onclick=startSpeed;$('#home2').onclick=home;$('#again').focus();bindCon(app);
 }
 
 /* principles */
@@ -432,8 +586,12 @@ function prNext(){
  $('#again').onclick=startPr;$('#home2').onclick=home;$('#again').focus();
 }
 
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;home()})
- .catch(()=>{app.innerHTML='<p>Không nạp được bộ câu hỏi. Tải lại trang để thử lần nữa.</p>'});
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+Promise.all([get('data.json'),get('lessons.json')]).then(([d,l])=>{
+ D=d;L=l;
+ Object.entries(L).forEach(([k,les])=>les.cards.forEach(c=>{CON[c.id]={c,k};if(k!=='pr')c.qs.forEach(n=>(QC[n]=QC[n]||[]).push(c.id))}));
+ home();
+}).catch(()=>{app.innerHTML='<p>Không nạp được bộ câu hỏi. Tải lại trang để thử lần nữa.</p>'});
 }
 </script>
 </body>
