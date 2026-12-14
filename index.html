@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Săn bẫy AI</title>
+<meta name="claude:search" content="Game ôn tập 94 câu trắc nghiệm về năng lực sử dụng AI, lấy từ Sổ ôn AI. Người chơi điều khiển một robot hạ 8 con quái theo 8 chủ đề bằng cách trả lời đúng; câu sai quay lại trong ván cho tới khi trả lời đúng. Có thêm boss câu yếu, vòng chớp nhoáng 60 giây đúng hay bẫy, và vòng đoán nguyên tắc. Giao diện kiểu sticker, nền vàng, quái vẽ bằng SVG, giống game quiz đánh quái.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#FFD23F,#1B1813);--card:light-dark(#FFFFFF,#2A251D);--sunk:light-dark(#FFF3C4,#221E17);
+ --ink:light-dark(#1D1A16,#F6EFE2);--mut:light-dark(#5E5547,#BBB09C);--line:light-dark(#1D1A16,#0B0906);
+ --ok:light-dark(#0F7A48,#4FD394);--okS:light-dark(#DCF5E7,#173A29);--bad:light-dark(#C9302A,#FF8A7A);--badS:light-dark(#FDE2DE,#40201B);
+ --acc:#FF6B4A;--sun:#FFD23F;--sh:4px 4px 0 var(--line)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+code{font-size:.88em;background:var(--sunk);padding:0 .3em;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 56px}
+.btn{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:10px 18px;font-weight:700;min-height:44px;box-shadow:var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.ghost{box-shadow:none;border-width:2px}
+.mut{color:var(--mut)}.small{font-size:.9rem}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:8px;font-size:1.5rem;font-weight:800;background:none;border:0;padding:0}
+.logo svg{width:40px;height:40px}
+.lvl{display:flex;align-items:center;gap:10px;margin-left:auto;font-weight:700;font-size:.9rem}
+.xpb{width:140px;height:12px;border:2px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden}
+.xpb i{display:block;height:100%;background:var(--acc)}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:3px 12px;font-weight:700;font-size:.85rem;white-space:nowrap}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end;padding:10px 0 22px}
+.hero h1{font-size:clamp(2.4rem,6vw,3.4rem);font-weight:800}
+.hero p{max-width:60ch;margin-top:10px;font-size:1.05rem}
+.big{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}
+.big b{font-family:"Baloo 2",sans-serif;font-size:3rem;line-height:1}
+.big .bar{height:14px;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:var(--sunk);margin-top:10px;display:flex}
+.bar i{display:block;height:100%}
+.zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.zone{display:flex;flex-direction:column;text-align:left;padding:0;border:3px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;box-shadow:var(--sh);transition:transform .15s}
+.zone:hover{transform:translateY(-3px)}
+.zone .art{display:grid;place-items:center;padding:12px 0 4px;position:relative}
+.zone .art svg{width:110px;height:110px}
+.zone .st{position:absolute;top:8px;right:10px;font-size:1.2rem;letter-spacing:2px;color:#fff;text-shadow:0 2px 0 #0005}
+.zone .tx{padding:10px 14px 14px;display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--line)}
+.zone h3{font-size:1.35rem;font-weight:800}
+.zone .tp{font-size:.88rem;color:var(--mut);font-weight:600}
+.mini{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.mini i{display:block;height:100%;background:var(--ok)}
+.sec{margin-top:34px}
+.sec h2{font-size:1.9rem;font-weight:800;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.mode{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:3px solid var(--line);border-radius:18px;background:var(--card);padding:14px;box-shadow:var(--sh)}
+.mode svg{width:72px;height:72px}
+.mode h3{font-size:1.3rem;font-weight:800}
+.mode p{font-size:.92rem;color:var(--mut);margin-top:2px}
+.mode .best{font-size:.82rem;font-weight:700;color:var(--acc);margin-top:4px}
+.foot{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:.88rem}
+
+/* battle */
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;border:3px solid var(--line);border-radius:22px;padding:14px 18px 0;box-shadow:var(--sh);position:relative;overflow:hidden}
+.arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:#0002}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1}
+.side svg{width:clamp(96px,22vw,160px);height:auto}
+.vs{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.6rem;color:#fff;text-shadow:0 2px 0 #0006;padding-bottom:40px}
+.nm{font-weight:800;color:#fff;text-shadow:0 2px 0 #0006;font-size:1.05rem;text-align:center}
+.hp{width:min(180px,100%);height:14px;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+.hearts{font-size:1.3rem;letter-spacing:3px;color:#fff;text-shadow:0 2px 0 #0006}
+.hearts .x{opacity:.35}
+.combo{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-weight:800;font-size:.85rem;z-index:2}
+.qcard{margin-top:18px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.qh{display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem;font-weight:700;color:var(--mut)}
+.qh span{background:var(--sunk);border-radius:99px;padding:2px 10px}
+.qt{font-size:1.06rem;font-weight:600;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;text-align:left;border:2.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:44px}
+.op:hover:not(:disabled){background:var(--sunk)}
+.op:disabled{cursor:default}
+.op .L{font-family:"Baloo 2",sans-serif;font-weight:800;width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:8px;background:var(--sun);color:#1D1A16;border:2px solid var(--line)}
+.op.r{background:var(--okS);border-color:var(--ok)}.op.r .L{background:var(--ok);color:#fff}
+.op.w{background:var(--badS);border-color:var(--bad)}.op.w .L{background:var(--bad);color:#fff}
+.op.dim{opacity:.55}
+.fb{border-top:3px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.fb .hd{font-family:"Baloo 2",sans-serif;font-size:1.5rem;font-weight:800}
+.fb.g .hd{color:var(--ok)}.fb.b .hd{color:var(--bad)}
+.fb .lb{font-weight:700}
+.fb .why .lb{color:var(--ok)}.fb .trap .lb{color:var(--bad)}
+.note{background:var(--sunk);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--sun);color:#1D1A16;border:2px solid var(--line);border-radius:99px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.fb .btn{align-self:flex-start;margin-top:4px}
+.keys{font-size:.8rem;color:var(--mut)}
+
+/* speed */
+.timer{height:18px;border:3px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden;box-shadow:var(--sh)}
+.timer i{display:block;height:100%;background:var(--acc)}
+.sp-stats{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px;font-weight:700}
+.sp-stats b{font-family:"Baloo 2",sans-serif;font-size:2rem;line-height:1;display:block}
+.shown{border:3px solid var(--line);border-radius:14px;padding:14px;background:var(--sun);color:#1D1A16;font-weight:700;font-size:1.05rem}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.judge .btn{font-size:1.15rem;padding:16px}
+.judge .no{background:var(--badS);color:var(--bad);border-color:var(--line)}
+.judge .yes{background:var(--okS);color:var(--ok)}
+.flash-g{animation:fg .35s}.flash-b{animation:fb .35s}
+@keyframes fg{50%{background:var(--okS)}}@keyframes fb{50%{background:var(--badS)}}
+
+/* principles */
+.prs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.prb{text-align:left;border:2.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-weight:700;min-height:44px}
+.prb:hover:not(:disabled){background:var(--sunk)}
+.prb.r{background:var(--okS);border-color:var(--ok)}.prb.w{background:var(--badS);border-color:var(--bad)}
+.ans{background:var(--okS);border:2.5px solid var(--ok);border-radius:12px;padding:10px 12px;font-weight:600}
+
+/* result */
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.res svg{width:140px;height:140px}
+.res h1{font-size:clamp(2rem,6vw,3rem);font-weight:800}
+.nums{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}
+.nums b{font-family:"Baloo 2",sans-serif;font-size:2.2rem;line-height:1;display:block}
+.nums span{font-size:.85rem;color:var(--mut);font-weight:600}
+.rev{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.rev details{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.rev summary{cursor:pointer;font-weight:600}
+.rev .in{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:.95rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+
+/* motion */
+.hit{animation:hit .45s}
+.atk{animation:atk .35s}
+.dead{animation:die .7s forwards}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes hit{0%,100%{transform:none;filter:none}20%{transform:translateX(-10px) rotate(-4deg);filter:brightness(2)}60%{transform:translateX(8px) rotate(3deg)}}
+@keyframes atk{50%{transform:translateX(26px) scale(1.06)}}
+@keyframes die{to{transform:rotate(25deg) scale(.2) translateY(40px);opacity:0}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .lvl{margin-left:0}
+ .arena{padding:10px 8px 0}
+ .vs{font-size:1.2rem}
+ .res{grid-template-columns:minmax(0,1fr)}
+ .res svg{width:110px;height:110px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hud" id="hud"><span class="logo disp">Săn bẫy AI</span></header>
+ <main id="app"><p class="mut">Đang nạp 94 câu hỏi…</p></main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),hudEl=$('#hud');
+const KEY='san-bay-ai-v1';
+const TOP={nen:'Khái niệm nền',mcp:'Tool · MCP · Skill · Agent',prompt:'Viết prompt',coding:'Coding agent',gateway:'Gateway và bảo mật',verify:'Kiểm chứng và trách nhiệm',system:'Thiết kế hệ thống agent',ops:'Chi phí, eval và vận hành'};
+const PR={
+ p1:['Luật thì chặn bằng code','Prompt chỉ là lời khuyên. Điều bắt buộc phải được bảo đảm bằng hook, wrapper, allowlist hoặc kiểm tra trong code.'],
+ p2:['Cụ thể, đừng “cẩn thận hơn”','Phương án kiểu “hãy kỹ hơn, chắc chắn đúng” gần như luôn sai. Đáp án đúng nói rõ người đọc, tiêu chí, ví dụ.'],
+ p3:['Đổi model lớn hơn hiếm khi là đáp án','Nguyên nhân thường nằm ở prompt, context, dữ liệu hoặc thiết kế. Model mạnh hơn không sửa được đầu vào sai.'],
+ p4:['Context là tài nguyên có hạn','Thứ gì đã vào context là tốn tiền ở mọi lượt sau và gây nhiễu. Lọc gọn, tách subagent, mở hội thoại mới.'],
+ p5:['Tin bằng chứng, không tin sự tự tin','Đòi lệnh đã chạy, nguồn trích dẫn, số đo eval. Hỏi lại “bạn chắc chưa?” không phải là kiểm chứng.'],
+ p6:['Quyền tối thiểu, có người chịu trách nhiệm','Chỉ cấp đúng quyền cần. Key là của riêng mỗi người. Code do AI viết vẫn phải có người đứng tên.']
+};
+const LV={1:'Cơ bản',2:'Trung bình',3:'Nâng cao'};
+const INK='#1D1A16';
+
+/* sprites */
+const eyes=(a,b,y)=>`<circle cx="${a}" cy="${y}" r="9.5" fill="#fff"/><circle cx="${b}" cy="${y}" r="9.5" fill="#fff"/><circle cx="${a+2}" cy="${y+1}" r="4.8" fill="${INK}"/><circle cx="${b+2}" cy="${y+1}" r="4.8" fill="${INK}"/><path d="M${a-10} ${y-15}l15 6M${b+10} ${y-15}l-15 6" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
+const grin=(x,y)=>`<path d="M${x-14} ${y}l4.7 6 4.7-6 4.6 6 4.7-6 4.6 6 4.7-6" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+const crown='<path d="M38 30l8 14 14-18 14 18 8-14 2 22H36z" fill="#FFD23F" stroke="#1D1A16" stroke-width="3" stroke-linejoin="round"/>';
+const MON={
+ nen:{n:'Bóng Bịa',c:'#FF6B4A',bg:'#FFB199',b:c=>`<path d="M22 108V56a38 38 0 0 1 76 0v52l-12.7-9-12.7 9-12.6-9-12.7 9-12.6-9z" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`,e:[47,73,56],m:[60,78]},
+ mcp:{n:'Phích Lạc Cổng',c:'#3A86FF',bg:'#A9CBFF',b:c=>`<rect x="40" y="6" width="9" height="24" rx="3" fill="#6B6B78" stroke="${INK}" stroke-width="3"/><rect x="71" y="6" width="9" height="24" rx="3" fill="#6B6B78" stroke="${INK}" stroke-width="3"/><path d="M60 104q0 12 22 12" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="20" y="26" width="80" height="78" rx="20" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`,e:[47,73,58],m:[60,82]},
+ prompt:{n:'Mây Mơ Hồ',c:'#9B5DE5',bg:'#D3B8F5',b:c=>`<text x="92" y="30" font-size="26" font-weight="800" fill="${INK}" font-family="sans-serif">?</text><text x="10" y="40" font-size="18" font-weight="800" fill="${INK}" font-family="sans-serif">?</text><g fill="${c}" stroke="${INK}" stroke-width="3.5"><circle cx="40" cy="62" r="24"/><circle cx="84" cy="64" r="22"/><circle cx="62" cy="48" r="28"/></g><rect x="22" y="62" width="80" height="36" rx="18" fill="${c}"/><path d="M22 80v0a18 18 0 0 0 18 18h44a18 18 0 0 0 18-18" fill="none" stroke="${INK}" stroke-width="3.5"/>`,e:[49,75,62],m:[62,84]},
+ coding:{n:'Bọ Diff 700 Dòng',c:'#00A6A6',bg:'#8EDEDA',b:c=>`<g stroke="${INK}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M30 60 14 50M27 78H9M31 96l-15 9M90 60l16-10M93 78h18M89 96l15 9M48 34 38 14M72 34l10-20"/></g><ellipse cx="60" cy="74" rx="36" ry="38" fill="${c}" stroke="${INK}" stroke-width="3.5"/><path d="M60 88v22" stroke="${INK}" stroke-width="3"/>`,e:[47,73,62],m:[60,82]},
+ gateway:{n:'Sâu Injection',c:'#E63946',bg:'#F5A3A9',b:c=>`<g fill="${c}" stroke="${INK}" stroke-width="3.5"><circle cx="22" cy="96" r="13"/><circle cx="42" cy="90" r="16"/><circle cx="64" cy="80" r="19"/><circle cx="86" cy="60" r="25"/></g>`,e:[76,98,54],m:[88,74]},
+ verify:{n:'Vua Tự Tin Ảo',c:'#F15BB5',bg:'#F9B7DD',b:c=>`${crown}<ellipse cx="60" cy="80" rx="40" ry="32" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`,e:[47,73,74],m:[60,94]},
+ system:{n:'Slime Context Rot',c:'#4361EE',bg:'#AAB8F7',b:c=>`<path d="M16 102c0-42 16-72 44-72s44 30 44 72c-6 0-7 10-13 10s-7-14-13-14-6 12-12 12-6-10-12-10-6 8-12 8-7-8-13-6z" fill="${c}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`,e:[47,73,66],m:[60,86]},
+ ops:{n:'Hoá Đơn Phình',c:'#FB8500',bg:'#FDC68A',b:c=>`<circle cx="60" cy="64" r="44" fill="${c}" stroke="${INK}" stroke-width="3.5"/><circle cx="60" cy="64" r="33" fill="none" stroke="#fff8" stroke-width="4"/><path d="M28 112h64" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`,e:[47,73,58],m:[60,82]},
+ boss:{n:'Vua Bịa',c:'#5A3E99',bg:'#B9A4E6',b:c=>`<path d="M22 108V60a38 38 0 0 1 76 0v48l-12.7-9-12.7 9-12.6-9-12.7 9-12.6-9z" fill="${c}" stroke="${INK}" stroke-width="3.5"/>${crown.replace('M38 30','M38 26')}`,e:[47,73,62],m:[60,84]}
+};
+const mon=(k,cls='')=>{const m=MON[k];return `<svg viewBox="0 0 120 120" class="${cls}" aria-hidden="true">${m.b(m.c)}${eyes(...m.e)}${grin(...m.m)}</svg>`};
+const robot=(cls='')=>`<svg viewBox="0 0 120 120" class="${cls}" aria-hidden="true"><path d="M60 8v16" stroke="${INK}" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="#FF6B4A" stroke="${INK}" stroke-width="3"/><rect x="34" y="82" width="52" height="32" rx="10" fill="#FF6B4A" stroke="${INK}" stroke-width="3.5"/><rect x="22" y="22" width="76" height="60" rx="16" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="32" y="32" width="56" height="38" rx="10" fill="${INK}"/><circle cx="48" cy="51" r="6.5" fill="#5EF2FF"/><circle cx="72" cy="51" r="6.5" fill="#5EF2FF"/><path d="M52 62q8 5 16 0" stroke="#5EF2FF" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const icon={
+ speed:`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="66" r="44" fill="#FFD23F" stroke="${INK}" stroke-width="4"/><rect x="50" y="8" width="20" height="12" rx="4" fill="${INK}"/><path d="M60 66V36" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M60 66l20 12" stroke="#FF6B4A" stroke-width="6" stroke-linecap="round"/></svg>`,
+ pr:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="18" width="88" height="88" rx="16" fill="#fff" stroke="${INK}" stroke-width="4"/>${[0,1,2].map(r=>[0,1].map(c=>`<rect x="${28+c*34}" y="${28+r*24}" width="28" height="16" rx="5" fill="${['#FF6B4A','#3A86FF','#00A6A6','#F15BB5','#FB8500','#9B5DE5'][r*2+c]}" stroke="${INK}" stroke-width="2.5"/>`).join('')).join('')}</svg>`
+};
+
+/* state */
+let D=[],st={b:{},x:0,best:{sp:0,pr:0},seen:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')st={b:v.b||{},x:+v.x||0,best:Object.assign({sp:0,pr:0},v.best),seen:v.seen||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const R=q=>Array.isArray(q.a)?q.a:[q.a];
+const isR=(q,i)=>R(q).includes(i);
+const known=n=>(st.b[n]??-1)>=2;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mark=(n,g)=>{st.b[n]=g?Math.min((st.b[n]??0)+1,5):0;st.seen[n]=Date.now();save()};
+const lvl=x=>Math.floor(Math.sqrt(x/60))+1;
+const TITLES=['Tập sự prompt','Thợ săn bug','Người gác context','Kỹ sư agent','Kiến trúc sư hệ thống','Bậc thầy AI'];
+let timer=null,G=null,keyH=null;
+
+function hud(){
+ const L=lvl(st.x),lo=60*(L-1)**2,hi=60*L**2,kn=D.filter(q=>known(q.n)).length;
+ hudEl.innerHTML=`<button class="logo disp" id="go-home" aria-label="Về bản đồ">${robot()}Săn bẫy AI</button>
+ <div class="lvl"><span>Cấp ${L} · ${TITLES[Math.min(L-1,5)]}</span><span class="xpb" title="${st.x} XP"><i style="width:${(st.x-lo)/(hi-lo)*100}%"></i></span><span class="chip">${st.x} XP</span><span class="chip">Thuộc ${kn}/${D.length}</span></div>`;
+ $('#go-home').onclick=home;
+}
+function stop(){clearInterval(timer);timer=null;keyH=null}
+document.addEventListener('keydown',e=>{if(keyH&&!e.metaKey&&!e.ctrlKey&&!e.altKey)keyH(e)});
+
+/* home */
+function home(){
+ stop();G=null;hud();
+ const kn=D.filter(q=>known(q.n)).length,bad=D.filter(q=>st.b[q.n]===0).length,todo=D.filter(q=>st.b[q.n]===undefined).length;
+ app.innerHTML=`<section class="hero">
+  <div><h1>Hạ 8 con quái, thuộc 94 câu</h1>
+  <p>Mỗi con quái giữ một chủ đề trong Sổ ôn AI. Trả lời đúng để đánh nó; trả lời sai thì mất tim, đọc giải thích, và câu đó quay lại trong ván cho tới khi bạn trả lời đúng.</p></div>
+  <div class="big"><b>${kn}</b><span class="mut"> / ${D.length} câu đã thuộc</span>
+  <div class="bar" aria-hidden="true"><i style="width:${kn/D.length*100}%;background:var(--ok)"></i><i style="width:${bad/D.length*100}%;background:var(--bad)"></i></div>
+  <p class="small mut" style="margin-top:8px">Thuộc là trả lời đúng 2 lần liền. ${bad} câu đang sai, ${todo} câu chưa gặp.</p></div>
+ </section>
+ <div class="zones">${Object.keys(TOP).map(k=>{const qs=D.filter(q=>q.tp===k),n=qs.filter(q=>known(q.n)).length,r=n/qs.length,s=n===qs.length?3:r>=.6?2:r>=.25?1:0,m=MON[k];
+  return `<button class="zone" data-k="${k}"><span class="art" style="background:${m.bg}"><span class="st" aria-label="${s} sao">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>${mon(k,'bob')}</span>
+  <span class="tx"><h3>${m.n}</h3><span class="tp">${TOP[k]}</span><span class="small">Thuộc ${n}/${qs.length}</span><span class="mini"><i style="width:${r*100}%"></i></span></span></button>`}).join('')}</div>
+ <section class="sec"><h2>Luyện thêm</h2><div class="modes">
+  <button class="mode" id="m-boss">${mon('boss')}<span><h3>Boss Vua Bịa</h3><p>10 câu bạn hay sai hoặc chưa thuộc nhất, lấy từ cả 8 chủ đề. 5 tim.</p></span></button>
+  <button class="mode" id="m-sp">${icon.speed}<span><h3>Chớp nhoáng 60 giây</h3><p>Mỗi thẻ là một câu và một phương án: đáp án đúng hay bẫy? Sai bị trừ 3 giây.</p><p class="best">Kỷ lục: ${st.best.sp} điểm</p></span></button>
+  <button class="mode" id="m-pr">${icon.pr}<span><h3>Đoán nguyên tắc</h3><p>Đọc đề và đáp án, chọn nguyên tắc nào trong 6 nguyên tắc đã ra đáp án đó.</p><p class="best">Kỷ lục: ${st.best.pr}/8</p></span></button>
+ </div></section>
+ <footer class="foot"><p class="mut">Đáp án lấy từ Sổ ôn AI, do Claude soạn, không phải đáp án chính thức. Tiến độ chỉ lưu trên trình duyệt này.</p><button class="btn ghost" id="rs">Xoá tiến độ</button></footer>`;
+ app.querySelectorAll('.zone').forEach(b=>b.onclick=()=>startBattle(b.dataset.k));
+ $('#m-boss').onclick=()=>startBattle('boss');
+ $('#m-sp').onclick=startSpeed;
+ $('#m-pr').onclick=startPr;
+ const rs=$('#rs');let t;rs.onclick=()=>{if(!rs.dataset.arm){rs.dataset.arm=1;rs.textContent='Bấm lần nữa để xoá hết';t=setTimeout(()=>{delete rs.dataset.arm;rs.textContent='Xoá tiến độ'},4000);return}
+  clearTimeout(t);st={b:{},x:0,best:{sp:0,pr:0},seen:{}};save();home()};
+ window.scrollTo(0,0);
+}
+
+/* battle */
+function pick(pool,n){
+ const now=Date.now();
+ return pool.map(q=>{const b=st.b[q.n];let s=b===undefined?.5:b;if(b===0)s=-1;const age=now-(st.seen[q.n]||0);if(age<6e4*5)s+=1.5;return [s+Math.random()*.9,q]}).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+}
+function startBattle(k){
+ stop();
+ const boss=k==='boss',pool=boss?D:D.filter(q=>q.tp===k),qs=pick(pool,boss?10:6);
+ G={k,boss,qs,i:0,max:qs.length,hp:qs.length,hearts:boss?5:3,maxH:boss?5:3,combo:0,xp:0,wrong:[],ans:null};
+ const m=MON[k];
+ app.innerHTML=`<div class="bar-top"><button class="btn ghost" id="back">← Bản đồ</button><span class="chip">${boss?'Boss · câu yếu nhất':TOP[k]}</span></div>
+ <div class="arena" style="background:${m.bg}">
+  <span class="combo" id="combo" hidden></span>
+  <div class="side"><span class="hearts" id="hearts"></span><span id="pl">${robot()}</span><span class="nm">Bạn</span></div>
+  <span class="vs">VS</span>
+  <div class="side"><span class="hp" aria-hidden="true"><i id="hpb" style="width:100%"></i></span><span id="mo">${mon(k,'bob')}</span><span class="nm" id="hpt"></span></div>
+ </div>
+ <div class="qcard" id="qc"></div>`;
+ $('#back').onclick=home;
+ bars();ask();
+}
+function bars(){
+ $('#hearts').innerHTML=Array.from({length:G.maxH},(_,i)=>`<span class="${i<G.hearts?'':'x'}">♥</span>`).join('');
+ $('#hearts').setAttribute('aria-label',`Còn ${G.hearts} tim`);
+ $('#hpb').style.width=G.hp/G.max*100+'%';
+ $('#hpt').textContent=`${MON[G.k].n} · ${G.hp}/${G.max}`;
+ const c=$('#combo');c.hidden=G.combo<2;c.textContent=`Combo x${G.combo}`;
+}
+function ask(){
+ const q=G.qs[G.i];G.ans=null;
+ $('#qc').innerHTML=`<div class="qh"><span>Câu ${q.n}</span><span>${LV[q.lv]}</span>${G.boss?`<span>${TOP[q.tp]}</span>`:''}${st.b[q.n]===0?'<span style="color:var(--bad)">Từng sai</span>':''}</div>
+ <p class="qt">${fmt(q.q)}</p>
+ <div class="opts">${q.o.map((o,i)=>`<button class="op" data-i="${i}"><span class="L">${'ABCD'[i]}</span><span>${fmt(o)}</span></button>`).join('')}</div>
+ <p class="keys">Phím tắt: A–D hoặc 1–4 để chọn, Enter để sang câu.</p>
+ <div id="fb"></div>`;
+ $('#qc').querySelectorAll('.op').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+ keyH=e=>{const k=e.key.toLowerCase(),i='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):'1234'.indexOf(k);
+  if(G.ans===null&&i>=0){e.preventDefault();answer(i)}else if(G.ans!==null&&(e.key==='Enter'||e.key===' ')&&document.activeElement?.id!=='nx'){e.preventDefault();next()}};
+}
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function answer(i){
+ if(G.ans!==null)return;
+ const q=G.qs[G.i],g=isR(q,i);G.ans=i;mark(q.n,g);
+ let gain=0;
+ if(g){G.hp--;G.combo++;gain=10+Math.min(G.combo-1,5)*2;G.xp+=gain;st.x+=gain;save();anim($('#pl'),'atk');anim($('#mo'),'hit')}
+ else{G.hearts--;G.combo=0;if(!G.wrong.includes(q))G.wrong.push(q);G.qs.splice(Math.min(G.i+3,G.qs.length),0,q);anim($('#mo'),'atk');anim($('#pl'),'hit')}
+ bars();
+ $('#qc').querySelectorAll('.op').forEach(b=>{const j=+b.dataset.i;b.disabled=true;if(isR(q,j))b.classList.add('r');else if(j===i)b.classList.add('w');else b.classList.add('dim')});
+ const over=G.hp<=0||G.hearts<=0;
+ $('#fb').innerHTML=`<div class="fb ${g?'g':'b'}"><p class="hd">${g?`Trúng đòn! +${gain} XP`:'Dính bẫy!'}</p>
+  <p class="why"><span class="lb">Vì sao đúng: </span>${fmt(q.w)}</p>
+  ${q.t?`<p class="trap"><span class="lb">Bẫy: </span>${fmt(q.t)}</p>`:''}
+  ${q.note?`<p class="note">${fmt(q.note)}</p>`:''}
+  ${q.pr.length?`<div class="tags">${q.pr.map(k=>`<span>${esc(PR[k][0])}</span>`).join('')}</div>`:''}
+  ${!g&&!over?'<p class="small mut">Câu này sẽ quay lại sau vài câu nữa.</p>':''}
+  <button class="btn pri" id="nx">${over?'Xem kết quả':'Câu tiếp'}</button></div>`;
+ $('#nx').onclick=next;$('#nx').focus({preventScroll:true});
+ $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function next(){
+ if(G.hp<=0||G.hearts<=0){
+  const win=G.hp<=0;
+  if(win){anim($('#mo'),'dead');const bonus=G.boss?60:30;G.xp+=bonus;st.x+=bonus;save()}
+  setTimeout(()=>result(win),win?650:0);return}
+ G.i++;ask();window.scrollTo({top:0,behavior:'smooth'});
+}
+function review(list,head){
+ if(!list.length)return '';
+ return `<section class="sec"><h2>${head}</h2><div class="rev">${list.map(q=>`<details><summary>Câu ${q.n}: ${fmt(q.q.split('\n')[0])}</summary><div class="in">
+  <p><b style="color:var(--ok)">Đáp án: </b>${R(q).map(i=>`${'ABCD'[i]}. ${fmt(q.o[i])}`).join(' / ')}</p>
+  <p>${fmt(q.w)}</p>${q.t?`<p><b style="color:var(--bad)">Bẫy: </b>${fmt(q.t)}</p>`:''}</div></details>`).join('')}</div></section>`;
+}
+function result(win){
+ stop();hud();
+ const k=G.k,m=MON[k],pool=G.boss?D:D.filter(q=>q.tp===k),kn=pool.filter(q=>known(q.n)).length;
+ app.innerHTML=`<section class="res" style="padding-top:12px">${win?robot('bob'):mon(k,'bob')}
+ <div><h1>${win?`Hạ gục ${m.n}!`:`${m.n} thắng ván này`}</h1>
+ <p class="mut" style="margin-top:6px">${win?'Câu sai trong ván đã được trả lời lại cho tới khi đúng. Đánh lại để củng cố.':'Đọc lại các câu dưới đây rồi đánh lại. Câu sai sẽ được ưu tiên hỏi lại.'}</p>
+ <div class="nums"><div><b>+${G.xp}</b><span>XP ván này</span></div><div><b>${G.wrong.length}</b><span>Câu dính bẫy</span></div><div><b>${kn}/${pool.length}</b><span>${G.boss?'Đã thuộc toàn bộ':'Đã thuộc trong chủ đề'}</span></div></div></div></section>
+ <div class="row"><button class="btn pri" id="again">Đánh lại</button><button class="btn" id="home2">Về bản đồ</button></div>
+ ${review(G.wrong,'Các câu dính bẫy')}`;
+ $('#again').onclick=()=>startBattle(k);$('#home2').onclick=home;$('#again').focus();
+ window.scrollTo(0,0);
+}
+
+/* speed round */
+let S=null;
+function startSpeed(){
+ stop();
+ S={score:0,streak:0,end:Date.now()+60000,deck:shuffle(D.slice()),i:-1,wrong:[],cur:null};
+ app.innerHTML=`<div class="bar-top"><button class="btn ghost" id="back">← Bản đồ</button><span class="chip">Chớp nhoáng 60 giây</span></div>
+ <div class="timer" aria-hidden="true"><i id="tb" style="width:100%"></i></div>
+ <div class="sp-stats"><div><b id="sc">0</b>điểm</div><div><b id="sk">0</b>chuỗi đúng</div><div><b id="tl">60</b>giây</div></div>
+ <div class="qcard" id="sq"></div>`;
+ $('#back').onclick=home;
+ card();
+ timer=setInterval(tick,100);
+ keyH=e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='f'){e.preventDefault();judge(false)}else if(e.key==='ArrowRight'||e.key.toLowerCase()==='j'){e.preventDefault();judge(true)}};
+}
+function tick(){
+ const left=Math.max(0,S.end-Date.now());
+ $('#tb').style.width=left/600+'%';$('#tl').textContent=Math.ceil(left/1000);
+ if(left<=0)speedEnd();
+}
+function card(){
+ S.i=(S.i+1)%S.deck.length;
+ const q=S.deck[S.i],right=Math.random()<.5,wr=[0,1,2,3].filter(i=>!isR(q,i)),rs=R(q);
+ const o=right?rs[Math.random()*rs.length|0]:wr[Math.random()*wr.length|0];
+ S.cur={q,o,right:isR(q,o)};
+ $('#sq').innerHTML=`<div class="qh"><span>Câu ${q.n}</span><span>${TOP[q.tp]}</span></div>
+ <p class="qt">${fmt(q.q)}</p>
+ <p class="shown">${fmt(q.o[o])}</p>
+ <div class="judge"><button class="btn no" id="jn">Bẫy</button><button class="btn yes" id="jy">Đáp án đúng</button></div>
+ <p class="keys">Phím tắt: ← hoặc F là Bẫy, → hoặc J là Đáp án đúng.</p>`;
+ $('#jn').onclick=()=>judge(false);$('#jy').onclick=()=>judge(true);
+}
+function judge(say){
+ if(!timer)return;
+ const c=S.cur,g=say===c.right;
+ if(g){S.streak++;S.score+=S.streak>=5?2:1}
+ else{S.streak=0;S.end-=3000;S.wrong.push(c);mark(c.q.n,false)}
+ $('#sc').textContent=S.score;$('#sk').textContent=S.streak;
+ anim($('#sq'),g?'flash-g':'flash-b');
+ card();
+}
+function speedEnd(){
+ stop();
+ const rec=S.score>st.best.sp;if(rec){st.best.sp=S.score}
+ st.x+=S.score*3;save();hud();
+ app.innerHTML=`<section class="res" style="padding-top:12px">${icon.speed}<div><h1>${S.score} điểm${rec?' · kỷ lục mới!':''}</h1>
+ <p class="mut" style="margin-top:6px">Kỷ lục: ${st.best.sp} điểm. Nhận +${S.score*3} XP. Các câu nhận sai đã được đưa vào nhóm câu yếu để boss hỏi lại.</p></div></section>
+ <div class="row"><button class="btn pri" id="again">Chơi lại</button><button class="btn" id="home2">Về bản đồ</button></div>
+ ${S.wrong.length?`<section class="sec"><h2>Các thẻ nhận sai</h2><div class="rev">${S.wrong.map(c=>`<details><summary>Câu ${c.q.n}: “${fmt(c.q.o[c.o])}” là <b style="color:${c.right?'var(--ok)':'var(--bad)'}">${c.right?'đáp án đúng':'bẫy'}</b></summary><div class="in">
+  <p>${fmt(c.q.q)}</p><p><b style="color:var(--ok)">Đáp án: </b>${R(c.q).map(i=>fmt(c.q.o[i])).join(' / ')}</p><p>${fmt(c.q.w)}</p>${c.q.t?`<p><b style="color:var(--bad)">Bẫy: </b>${fmt(c.q.t)}</p>`:''}</div></details>`).join('')}</div></section>`:''}`;
+ $('#again').onclick=startSpeed;$('#home2').onclick=home;$('#again').focus();
+}
+
+/* principles */
+let P=null;
+function startPr(){
+ stop();
+ P={qs:shuffle(D.filter(q=>q.pr.length)).slice(0,8),i:0,score:0,ans:null,wrong:[]};
+ app.innerHTML=`<div class="bar-top"><button class="btn ghost" id="back">← Bản đồ</button><span class="chip" id="prc"></span></div><div class="qcard" id="pq"></div>`;
+ $('#back').onclick=home;prAsk();
+}
+function prAsk(){
+ const q=P.qs[P.i];P.ans=null;
+ $('#prc').textContent=`Câu ${P.i+1}/8 · đúng ${P.score}`;
+ $('#pq').innerHTML=`<div class="qh"><span>Câu ${q.n}</span><span>${TOP[q.tp]}</span></div>
+ <p class="qt">${fmt(q.q)}</p>
+ <p class="ans"><b>Đáp án đúng: </b>${R(q).map(i=>fmt(q.o[i])).join(' / ')}</p>
+ <p class="small mut">Đáp án này dựa trên nguyên tắc nào?${q.pr.length>1?' (Câu này có nhiều hơn một nguyên tắc, chọn trúng một là được.)':''}</p>
+ <div class="prs">${Object.entries(PR).map(([k,[t]],i)=>`<button class="prb" data-k="${k}">${i+1}. ${esc(t)}</button>`).join('')}</div>
+ <div id="pfb"></div>`;
+ $('#pq').querySelectorAll('.prb').forEach(b=>b.onclick=()=>prAnswer(b.dataset.k));
+ keyH=e=>{const i='123456'.indexOf(e.key);if(P.ans===null&&i>=0){e.preventDefault();prAnswer('p'+(i+1))}else if(P.ans!==null&&e.key==='Enter'&&document.activeElement?.id!=='pnx'){e.preventDefault();prNext()}};
+}
+function prAnswer(k){
+ if(P.ans!==null)return;
+ const q=P.qs[P.i],g=q.pr.includes(k);P.ans=k;
+ if(g){P.score++;st.x+=8;save()}else P.wrong.push(q);
+ $('#pq').querySelectorAll('.prb').forEach(b=>{b.disabled=true;if(q.pr.includes(b.dataset.k))b.classList.add('r');else if(b.dataset.k===k)b.classList.add('w')});
+ $('#pfb').innerHTML=`<div class="fb ${g?'g':'b'}"><p class="hd">${g?'Chuẩn! +8 XP':'Chưa trúng'}</p>
+ ${q.pr.map(p=>`<p><span class="lb">${esc(PR[p][0])}: </span>${esc(PR[p][1])}</p>`).join('')}
+ <p class="why"><span class="lb">Vì sao đúng: </span>${fmt(q.w)}</p>
+ <button class="btn pri" id="pnx">${P.i===P.qs.length-1?'Xem kết quả':'Câu tiếp'}</button></div>`;
+ $('#pnx').onclick=prNext;$('#pnx').focus({preventScroll:true});
+ $('#pfb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function prNext(){
+ if(P.i<P.qs.length-1){P.i++;prAsk();window.scrollTo({top:0,behavior:'smooth'});return}
+ stop();const rec=P.score>st.best.pr;if(rec)st.best.pr=P.score;save();hud();
+ app.innerHTML=`<section class="res" style="padding-top:12px">${icon.pr}<div><h1>${P.score}/8 nguyên tắc${rec?' · kỷ lục mới!':''}</h1>
+ <p class="mut" style="margin-top:6px">Nhớ 6 nguyên tắc là loại được phần lớn phương án bẫy trong đề.</p></div></section>
+ <div class="row"><button class="btn pri" id="again">Chơi lại</button><button class="btn" id="home2">Về bản đồ</button></div>
+ <section class="sec"><h2>6 nguyên tắc cần thuộc</h2><div class="rev">${Object.values(PR).map(([t,d])=>`<details open><summary>${esc(t)}</summary><div class="in"><p>${esc(d)}</p></div></details>`).join('')}</div></section>`;
+ $('#again').onclick=startPr;$('#home2').onclick=home;$('#again').focus();
+}
+
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;home()})
+ .catch(()=>{app.innerHTML='<p>Không nạp được bộ câu hỏi. Tải lại trang để thử lần nữa.</p>'});
+}
+</script>
+</body>
+</html>
